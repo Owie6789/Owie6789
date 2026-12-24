@@ -16,7 +16,7 @@
 <!-- TYPING BIO -->
 <p align="center">
 <a href="https://git.io/typing-svg">
-<img src="https://readme-typing-svg.demolab.com?font=Fredoka&weight=500&size=20&duration=3000&pause=500&color=71A2EA&center=true&vCenter=true&width=700&lines=dev+%7C+design+%7C+security;building+stuff+that+works+offline;16+and+shipping;drop+a+follow;leave+a+star!;check+out+my+projects!;w+open-source!!&repeat=true" alt="Typing SVG" />
+<img src="https://readme-typing-svg.demolab.com?font=Fredoka&weight=500&size=20&duration=3000&pause=500&color=71A2EA&center=true&vCenter=true&width=700&lines=today%27s+my+birthday+%F0%9F%8E%82;dev+%7C+design+%7C+security;building+stuff+that+works+offline;17+and+shipping;drop+a+follow;leave+a+star!;check+out+my+projects!;w+open-source!!&repeat=true" alt="Typing SVG" />
 </a>
 </p>
 
@@ -42,7 +42,7 @@
 
 <br>
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Most of what I make starts from the same complaint, I want to use a tool and it asks for an account or an outrageous subscription before it does the one job I opened it for, so I ofc build the version that solves that exact problem, stays free and open-saus while still being very well designed( ..trust me, I hate AI slop as much as you do). *mausVoice* [**↱**](https://github.com/maus-inc/mausVoice) can transcribe with local Whisper and make zero network calls(/or with free cloud endpoints), while still (in my humble opinion) being a very pristine, accurate, fast and free open-source alternative to productivity tools like WisprFlow, SuperHuman, and other "Freemium" and "Pro-subscription" gated STT tools. *textsplit* [**↱**](https://github.com/Owie6789/textsplit) is a single HTML file with nothing to install while helping me split enormous chunks of text, Ad/Bloat-free+No Install needed, and I am not planning to stop anytime soon. At 16, the sky is literally the baseline of my limits!
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Most of what I make starts from the same complaint, I want to use a tool and it asks for an account or an outrageous subscription before it does the one job I opened it for, so I ofc build the version that solves that exact problem, stays free and open-saus while still being very well designed( ..trust me, I hate AI slop as much as you do). *mausVoice* [**↱**](https://github.com/maus-inc/mausVoice) can transcribe with local Whisper and make zero network calls(/or with free cloud endpoints), while still (in my humble opinion) being a very pristine, accurate, fast and free open-source alternative to productivity tools like WisprFlow, SuperHuman, and other "Freemium" and "Pro-subscription" gated STT tools. *textsplit* [**↱**](https://github.com/Owie6789/textsplit) is a single HTML file with nothing to install while helping me split enormous chunks of text, Ad/Bloat-free+No Install needed, and I am not planning to stop anytime soon. At 17, the sky is literally the baseline of my limits!
 
 Right now, I maintain *mausVoice* [**↱**](https://github.com/maus-inc/mausVoice) at maus-inc and I also collaborate heavily over at *Nora* [**↱**](https://github.com/Sandakan/Nora). Great tools don't always have to be pay-for-a-monthly-sub, and I'll keep dedicating my time, effort and resources to keeping "free", great.
 
