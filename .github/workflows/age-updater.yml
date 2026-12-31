@@ -7,6 +7,12 @@ on:
 permissions:
   contents: write
 
+# Never let two updater runs race each other: a birthday run and the
+# following day's run pushing concurrently could leave the greeting behind.
+concurrency:
+  group: age-updater
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -14,85 +20,33 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Update age and README
-        run: |
-          YEAR=$(date +%Y)
-          MONTH=$(date +%-m)
-          DAY=$(date +%-d)
-
-          AGE=$((YEAR - 2009))
-          if [ "$MONTH" -le 11 ] || { [ "$MONTH" -eq 12 ] && [ "$DAY" -lt 24 ]; }; then
-            AGE=$((AGE - 1))
-          fi
-
-          echo "Age: $AGE"
-
-          # typing svg line, e.g. "16+and+shipping"
-          sed -i -E "s/[0-9]+\+and\+shipping/${AGE}+and+shipping/g" README.md
-
-          # about section line, e.g. "At 16, the sky"
-          sed -i -E "s/[0-9]+, the sky/${AGE}, the sky/" README.md
-
-          BIRTHDAY_LINE="today%27s+my+birthday+%F0%9F%8E%82;"
-
-          if [ "$MONTH" -eq 12 ] && [ "$DAY" -eq 24 ]; then
-            # Add the birthday greeting once, even if the workflow runs twice
-            if ! grep -qF "$BIRTHDAY_LINE" README.md; then
-              sed -i "s|lines=dev|lines=${BIRTHDAY_LINE}dev|" README.md
-            fi
-          else
-            # Revert the birthday greeting the day after and every other day
-            sed -i "s|${BIRTHDAY_LINE}||g" README.md
-          fi
-
-          # ---- Last Updated stamp ----
-          # Only bump the date when the upper body region (header through about,
-          # everything above the "Last Updated" block) actually changed.
-          # The region's hash is stored in a hidden marker in the README so this
-          # does not depend on git history (survives squash merges, shallow clones).
-          STAMP_LINE='<sub>Last Updated - '
-
-          # Content = all of README above the "Last Updated" line
-          END=$(grep -n -m1 -F "$STAMP_LINE" README.md | cut -d: -f1)
-          if [ -z "$END" ]; then
-            echo "::error::Could not find '$STAMP_LINE' line in README.md"
-            exit 1
-          fi
-          CONTENT=$(mktemp)
-          head -n $((END - 1)) README.md | grep -v -F '<!-- content-hash:' > "$CONTENT"
-
-          NEW_HASH=$(sha256sum "$CONTENT" | cut -d' ' -f1)
-          OLD_HASH=$(sed -n -E 's|.*<!-- content-hash: ([0-9a-f]+) -->.*|\1|p' README.md | head -n 1)
-
-          if [ -n "$OLD_HASH" ] && [ "$NEW_HASH" != "$OLD_HASH" ]; then
-            ORD=$(date +%-d)
-            case "$ORD" in
-              1|21|31) SUF="st" ;;
-              2|22)    SUF="nd" ;;
-              3|23)    SUF="rd" ;;
-              *)       SUF="th" ;;
-            esac
-            STAMP="<sub>Last Updated - ${ORD}${SUF}, $(date '+%B') '$(date +%y)</sub>"
-            sed -i "s|${STAMP_LINE}.*</sub>|${STAMP}|" README.md
-            echo "Last Updated -> $STAMP"
-          fi
-
-          # Always refresh/insert the marker with the current hash
-          MARKER="<!-- content-hash: ${NEW_HASH} -->"
-          if grep -q -F '<!-- content-hash:' README.md; then
-            sed -i -E "s|<!-- content-hash: [0-9a-f]+ -->|${MARKER}|" README.md
-          else
-            sed -i "/^${STAMP_LINE}/i ${MARKER}" README.md
-          fi
-          rm -f "$CONTENT"
+        run: bash .github/scripts/update-readme.sh README.md
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update age and README"
-            git push
-          else
-            echo "No changes"
-          fi
+
+          for attempt in 1 2 3; do
+            git add README.md
+            if git diff --staged --quiet; then
+              echo "No changes"
+              exit 0
+            fi
+            git commit -m "chore: update age and README" --quiet
+
+            if git push origin HEAD:"${GITHUB_REF_NAME}"; then
+              echo "Pushed on attempt $attempt"
+              exit 0
+            fi
+
+            # Push rejected: the branch moved while we ran. Re-apply the README
+            # transforms on top of the latest branch state and try again.
+            echo "Push rejected (attempt $attempt); rebasing onto latest branch state"
+            git fetch origin "${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            bash .github/scripts/update-readme.sh README.md
+          done
+
+          echo "::error::Unable to push README update after 3 attempts"
+          exit 1
