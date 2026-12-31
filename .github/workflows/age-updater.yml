@@ -32,8 +32,16 @@ jobs:
           # about section line, e.g. "At 16, the sky"
           sed -i -E "s/[0-9]+, the sky/${AGE}, the sky/" README.md
 
+          BIRTHDAY_LINE="today%27s+my+birthday+%F0%9F%8E%82;"
+
           if [ "$MONTH" -eq 12 ] && [ "$DAY" -eq 24 ]; then
-            sed -i "s|lines=dev|lines=today%27s+my+birthday+%F0%9F%8E%82;dev|" README.md
+            # Add the birthday greeting once, even if the workflow runs twice
+            if ! grep -qF "$BIRTHDAY_LINE" README.md; then
+              sed -i "s|lines=dev|lines=${BIRTHDAY_LINE}dev|" README.md
+            fi
+          else
+            # Revert the birthday greeting the day after and every other day
+            sed -i "s|${BIRTHDAY_LINE}||g" README.md
           fi
 
       - name: Commit and push
