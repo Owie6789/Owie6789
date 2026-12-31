@@ -35,6 +35,9 @@
 
 ---
 
+<!-- CONTENT HASH - no touch, the Age Updater workflow updates this -->
+<!-- content-hash: a6cfb0b3d5c2097ad1832fd6806e950a179252d5bc07558df30a2785f781f9e7 -->
+
 <img src="./icons/user-circle.svg" width="18" height="18" align="left" /> **about**
 <br>
 
@@ -53,7 +56,7 @@ Right now, I maintain *mausVoice* [**↱**](https://github.com/maus-inc/mausVoic
 > thank you for taking your time to read through this, you can find more info as you scroll bellow, check out projects i've worked on, leave a star if you find them useful, and maybe even drop a follow👍. Have a wonderful day.
 
 <p align="center">
-<sub>Last Updated - 3rd, September '26</sub>
+<sub>Last Updated - 31st, December '26</sub>
 </p>
 
 <br>

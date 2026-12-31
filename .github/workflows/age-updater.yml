@@ -44,13 +44,54 @@ jobs:
             sed -i "s|${BIRTHDAY_LINE}||g" README.md
           fi
 
+          # ---- Last Updated stamp ----
+          # Only bump the date when the upper body region (header through about,
+          # everything above the "Last Updated" block) actually changed.
+          # The region's hash is stored in a hidden marker in the README so this
+          # does not depend on git history (survives squash merges, shallow clones).
+          STAMP_LINE='<sub>Last Updated - '
+
+          # Content = all of README above the "Last Updated" line
+          END=$(grep -n -m1 -F "$STAMP_LINE" README.md | cut -d: -f1)
+          if [ -z "$END" ]; then
+            echo "::error::Could not find '$STAMP_LINE' line in README.md"
+            exit 1
+          fi
+          CONTENT=$(mktemp)
+          head -n $((END - 1)) README.md | grep -v -F '<!-- content-hash:' > "$CONTENT"
+
+          NEW_HASH=$(sha256sum "$CONTENT" | cut -d' ' -f1)
+          OLD_HASH=$(sed -n -E 's|.*<!-- content-hash: ([0-9a-f]+) -->.*|\1|p' README.md | head -n 1)
+
+          if [ -n "$OLD_HASH" ] && [ "$NEW_HASH" != "$OLD_HASH" ]; then
+            ORD=$(date +%-d)
+            case "$ORD" in
+              1|21|31) SUF="st" ;;
+              2|22)    SUF="nd" ;;
+              3|23)    SUF="rd" ;;
+              *)       SUF="th" ;;
+            esac
+            STAMP="<sub>Last Updated - ${ORD}${SUF}, $(date '+%B') '$(date +%y)</sub>"
+            sed -i "s|${STAMP_LINE}.*</sub>|${STAMP}|" README.md
+            echo "Last Updated -> $STAMP"
+          fi
+
+          # Always refresh/insert the marker with the current hash
+          MARKER="<!-- content-hash: ${NEW_HASH} -->"
+          if grep -q -F '<!-- content-hash:' README.md; then
+            sed -i -E "s|<!-- content-hash: [0-9a-f]+ -->|${MARKER}|" README.md
+          else
+            sed -i "/^${STAMP_LINE}/i ${MARKER}" README.md
+          fi
+          rm -f "$CONTENT"
+
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md
           if ! git diff --staged --quiet; then
-            git commit -m "chore: update age"
+            git commit -m "chore: update age and README"
             git push
           else
             echo "No changes"
